@@ -1,0 +1,78 @@
+// Tests de la logique de stock avec un faux client Stripe (aucun appel réseau).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { appliquerStock, LIEN_1, LIEN_2 } from '../netlify/lib/stock.js';
+
+function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [true, true] }) {
+  const liens = [
+    { id: 'plink_autre', url: 'https://buy.stripe.com/autre', active: true },
+    { id: 'plink_1', url: LIEN_1, active: actifs[0] },
+    { id: 'plink_2', url: LIEN_2, active: actifs[1] },
+  ];
+  const session = (q, paye = true) => ({ payment_status: paye ? 'paid' : 'unpaid', line_items: { data: [{ quantity: q }] } });
+  const sessions = { plink_1: ventesUn.map((q) => session(q)), plink_2: ventesPlusieurs.map((q) => session(q)) };
+  const appels = [];
+  const iter = (arr) => ({ async *[Symbol.asyncIterator]() { yield* arr; } });
+  return {
+    appels,
+    paymentLinks: {
+      list: () => iter(liens),
+      listLineItems: async () => ({ data: [{ id: 'li_1', adjustable_quantity: { enabled: true, minimum: 2, maximum: max } }] }),
+      update: async (id, params) => { appels.push({ id, params }); return {}; },
+    },
+    checkout: {
+      sessions: {
+        list: (p) => {
+          assert.equal(p.status, 'complete');
+          return iter(sessions[p.payment_link] || []);
+        },
+      },
+    },
+  };
+}
+
+const env = { STOCK_TOTAL: '50', MAX_PAR_COMMANDE: '5' };
+
+test('stock large : rien ne change', async () => {
+  const s = fauxStripe({ ventesUn: [1, 1, 1], ventesPlusieurs: [2, 3] });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.vendus, 8);
+  assert.equal(r.restant, 42);
+  assert.deepEqual(s.appels, []);
+});
+
+test('il en reste 3 : quantité max du lien 2 réduite à 3', async () => {
+  const s = fauxStripe({ ventesUn: Array(37).fill(1), ventesPlusieurs: [5, 5] });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.restant, 3);
+  assert.equal(s.appels.length, 1);
+  assert.equal(s.appels[0].id, 'plink_2');
+  assert.equal(s.appels[0].params.line_items[0].adjustable_quantity.maximum, 3);
+});
+
+test('il en reste 1 : lien 2 désactivé, lien 1 actif', async () => {
+  const s = fauxStripe({ ventesUn: Array(39).fill(1), ventesPlusieurs: [5, 5] });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.restant, 1);
+  assert.deepEqual(s.appels, [{ id: 'plink_2', params: { active: false } }]);
+});
+
+test('épuisé (et même dépassé) : les deux liens désactivés', async () => {
+  const s = fauxStripe({ ventesUn: Array(41).fill(1), ventesPlusieurs: [5, 5] });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.vendus, 51);
+  assert.equal(r.restant, 0);
+  assert.deepEqual(s.appels.map((a) => [a.id, a.params.active]), [['plink_2', false], ['plink_1', false]]);
+});
+
+test('liens déjà désactivés : aucun appel inutile', async () => {
+  const s = fauxStripe({ ventesUn: Array(50).fill(1), actifs: [false, false] });
+  await appliquerStock(s, env);
+  assert.deepEqual(s.appels, []);
+});
+
+test('lien introuvable : erreur explicite', async () => {
+  const s = fauxStripe({});
+  s.paymentLinks.list = () => ({ async *[Symbol.asyncIterator]() {} });
+  await assert.rejects(() => appliquerStock(s, env), /introuvables/);
+});

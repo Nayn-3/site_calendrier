@@ -23,12 +23,43 @@
     });
     majBouton();
 
-    // Tant que les vrais liens Stripe ne sont pas en place, on évite une page d'erreur
+    // ---------- Stock restant (fourni par /api/stock, calculé depuis Stripe) ----------
+    var epuise = false;
+    var ligneStock = document.querySelector('.stock');
+    var radio2 = document.querySelector('input[name="formule"][value="2"]');
+    var radio1 = document.querySelector('input[name="formule"][value="1"]');
+    var debut = 'Précommande · expédition dès le 1<sup>er</sup> décembre · ';
+
+    fetch('/api/stock')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) {
+        if (!s || typeof s.restant !== 'number') return; // pas d'info : on laisse la page telle quelle
+        if (s.restant <= 0 || (!s.un && !s.plusieurs)) {
+          epuise = true;
+          if (ligneStock) ligneStock.innerHTML = 'Épuisé – merci à tous pour vos commandes&nbsp;!';
+          [radio1, radio2].forEach(function (r) { if (r) { r.disabled = true; r.closest('.choix').classList.add('choix--inactif'); } });
+          var secu = document.querySelector('.securite');
+          if (secu) secu.hidden = true;
+          bouton.removeAttribute('href');
+          bouton.setAttribute('aria-disabled', 'true');
+          bouton.classList.add('bouton--inactif');
+          bouton.textContent = 'Épuisé';
+          return;
+        }
+        if (ligneStock && s.restant <= 20) {
+          ligneStock.innerHTML = debut + 'plus que ' + s.restant + ' exemplaire' + (s.restant > 1 ? 's' : '');
+        }
+        if (radio2 && (!s.plusieurs || s.restant < 2)) {
+          radio2.disabled = true;
+          radio2.closest('.choix').classList.add('choix--inactif');
+          if (radio1) radio1.checked = true;
+          majBouton();
+        }
+      })
+      .catch(function () {});
+
     bouton.addEventListener('click', function (e) {
-      if (bouton.href.indexOf('REMPLACER') !== -1) {
-        e.preventDefault();
-        alert('Le paiement en ligne sera disponible très bientôt.');
-      }
+      if (epuise) e.preventDefault();
     });
   }
 

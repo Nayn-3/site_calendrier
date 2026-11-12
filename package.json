@@ -1,0 +1,12 @@
+{
+  "name": "site-calendrier",
+  "private": true,
+  "description": "Site de vente du calendrier Alta-Rocca 2027",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "stripe": "^23.1.0"
+  }
+}

@@ -1,6 +1,6 @@
-# Configuration Netlify : site statique, aucun outil de construction
+# Configuration Netlify : pages statiques dans site/, fonctions (suivi du stock) dans netlify/functions/
 [build]
-  publish = "."
+  publish = "site"
 
 # Cache long pour les images et polices (elles ne changent pas)
 [[headers]]

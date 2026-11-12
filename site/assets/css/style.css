@@ -281,3 +281,7 @@ p { margin: 0 0 1em; }
 @media (max-width: 860px) { .photographe-images { display: none; } }
 .mention-tva { font-size: .8rem; color: var(--encre-2); margin: 0 0 14px; }
 sup { line-height: 0; font-size: .7em; }
+
+/* ---------- Stock épuisé / option indisponible ---------- */
+.bouton--inactif, .bouton--inactif:hover { background: var(--ligne); color: var(--encre-2); cursor: not-allowed; transform: none; }
+.choix--inactif { opacity: .45; cursor: not-allowed; }

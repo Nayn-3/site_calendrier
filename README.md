@@ -1,25 +1,25 @@
 # Calendrier Alta-Rocca 2027 – site de vente
 
 Site d'une seule page pour vendre le calendrier 2027 de Christophe Melchers (A Muvrella Randonnées).
-Il est fait en HTML et CSS simples, sans outil de construction : il suffit de déposer le dossier sur un hébergeur.
+Les pages sont en HTML et CSS simples, dans le dossier `site/`. Le dossier `netlify/` contient le petit programme qui suit le stock.
 
 ## Contenu du dossier
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | La page de vente (présentation, galerie des 12 mois, photographe, commande, questions) |
-| `merci.html` | Page affichée après un paiement réussi (à indiquer dans Stripe) |
-| `mentions-legales.html`, `cgv.html`, `confidentialite.html` | Pages légales obligatoires |
-| `assets/css/style.css` | Mise en page et couleurs |
-| `assets/js/main.js` | Agrandissement des photos, choix de la quantité |
-| `assets/img/` | Photos optimisées pour le web (format WebP) et image de partage |
-| `assets/fonts/` | Polices hébergées sur le site (pas de Google Fonts : conforme RGPD) |
+| `site/index.html` | La page de vente (présentation, galerie des 12 mois, photographe, commande, questions) |
+| `site/merci.html` | Page affichée après un paiement réussi (à indiquer dans Stripe) |
+| `site/mentions-legales.html`, `site/cgv.html`, `site/confidentialite.html` | Pages légales obligatoires |
+| `site/assets/css/style.css` | Mise en page et couleurs |
+| `site/assets/js/main.js` | Agrandissement des photos, choix de la quantité |
+| `site/assets/img/` | Photos optimisées pour le web (format WebP) et image de partage |
+| `site/assets/fonts/` | Polices hébergées sur le site (pas de Google Fonts : conforme RGPD) |
 
 ## 1. Infos à compléter
 
 Toutes les informations légales sont remplies. Il reste :
 
-- Une fois le domaine choisi : dans `index.html`, mettre l'adresse complète de l'image de partage (`og:image` → `https://VOTRE-DOMAINE/assets/img/partage.jpg`) pour un bel aperçu sur Facebook et WhatsApp
+- Une fois le domaine choisi : dans `site/index.html`, mettre l'adresse complète de l'image de partage (`og:image` → `https://VOTRE-DOMAINE/assets/img/partage.jpg`) pour un bel aperçu sur Facebook et WhatsApp
 - Médiateur de la consommation : Société de Médiation Professionnelle (Alteritae), indiqué dans `cgv.html`. À mettre à jour en cas de changement de médiateur.
 
 ## 2. Stripe (à faire par Christophe dans son compte)
@@ -37,24 +37,49 @@ Les frais de port dépendent de la quantité (8 € pour 1, offerts dès 2). Str
    - *Collecter l'adresse de livraison* : oui ;
    - frais de port : un tarif « Livraison offerte » à **0 €** ;
    - même redirection vers `merci.html`.
-4. Les deux liens sont en place dans `index.html` (bloc « LIENS DE PAIEMENT STRIPE ») :
+4. Les deux liens sont en place dans `site/index.html` et `netlify/lib/stock.js` (bloc « LIENS DE PAIEMENT STRIPE ») :
    - 1 calendrier : https://buy.stripe.com/cNibJ00H2eFIdU99RL14400
    - 2 calendriers ou plus : https://buy.stripe.com/9B69AS89u2X0dU9d3X14401
 5. Faire un achat test en **mode test** avant de passer en mode réel.
 
-**Stock** : la limite de paiements de Stripe compte des commandes, pas des calendriers. Il faut donc surveiller les ventes dans le tableau de bord. Quand il n'en reste plus, désactiver les deux liens.
+## Suivi automatique du stock
+
+Le site recompte les calendriers vendus à chaque paiement et adapte les liens Stripe tout seul :
+
+- il reste moins de 5 calendriers : la quantité maximum du lien « 2 ou plus » descend au stock restant ;
+- il en reste 1 : le lien « 2 ou plus » est désactivé ;
+- il n'en reste plus : les deux liens sont désactivés et la page affiche « Épuisé ».
+
+La page affiche aussi « plus que X exemplaires » quand il en reste 20 ou moins.
+
+Le code est dans `netlify/functions/` (`stripe-webhook.js`, `stock.js`) et `netlify/lib/stock.js`. Les tests se lancent avec `npm test`.
+
+**Réglages Netlify** (Project configuration → Environment variables) :
+
+| Variable | Valeur |
+|---|---|
+| `STRIPE_SECRET_KEY` | Clé restreinte Stripe (`rk_live_…`) |
+| `STRIPE_WEBHOOK_SECRET` | Secret du webhook Stripe (`whsec_…`) |
+| `STOCK_TOTAL` | Facultatif, 50 par défaut |
+| `MAX_PAR_COMMANDE` | Facultatif, 5 par défaut (doit correspondre au maximum réglé dans le lien n°2) |
+
+**Clé restreinte Stripe** (Développeurs → Clés API → Créer une clé restreinte) : *Payment Links* en écriture, *Checkout Sessions* en lecture, *Products* et *Prices* en lecture. Rien d'autre.
+
+**Webhook Stripe** (Développeurs → Webhooks → Ajouter une destination) : adresse `https://calendriers-alta-rocca.netlify.app/api/stripe-webhook`, événement `checkout.session.completed`.
+
+**Remboursement** : un remboursement ne remet pas le calendrier en stock automatiquement. Si un lien avait été désactivé, il faut le réactiver à la main dans Stripe.
 
 ## 3. Mise en ligne gratuite avec Netlify
 
 1. Créer un compte sur netlify.com en se connectant avec GitHub.
 2. **Add new site → Import an existing project → GitHub** puis choisir le dépôt `site_calendrier`.
-3. Laisser *Build command* vide et mettre `.` dans *Publish directory*, puis **Deploy**.
+3. Les réglages sont lus dans `netlify.toml` (dossier publié : `site`), il suffit de cliquer sur **Deploy**.
    Le site est en ligne sur une adresse `xxx.netlify.app`, et chaque modification poussée sur GitHub le met à jour automatiquement.
 4. **Nom de domaine** (~10 €/an, OVH, Gandi…) : dans Netlify, *Domain management → Add a domain*, puis suivre les instructions DNS chez le registrar. Le HTTPS est activé automatiquement.
 
 ## Tester en local
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory site
 ```
 puis ouvrir http://localhost:8000.
