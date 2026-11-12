@@ -1,0 +1,9 @@
+# Configuration Netlify : site statique, aucun outil de construction
+[build]
+  publish = "."
+
+# Cache long pour les images et polices (elles ne changent pas)
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
