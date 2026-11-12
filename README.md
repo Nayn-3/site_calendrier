@@ -17,16 +17,13 @@ Il est fait en HTML et CSS simples, sans outil de construction : il suffit de d�
 
 ## 1. Infos à compléter
 
-Tous les passages à remplir sont surlignés en jaune sur le site et marqués `[À COMPLÉTER : …]` dans le code.
+Il ne reste qu'un passage à remplir (le médiateur). Il est surligné en jaune sur le site et marqués `[À COMPLÉTER : …]` dans le code.
 Pour les retrouver :
 
 ```bash
 grep -rn "À COMPLÉTER" *.html
 ```
 
-- SIRET, adresse postale, e-mail (et téléphone facultatif)
-- Mention de TVA : « TVA non applicable, article 293 B du CGI » si l'entreprise est en franchise de TVA
-- Délai d'expédition, transporteur, zones de livraison
 - Une fois le domaine choisi : dans `index.html`, mettre l'adresse complète de l'image de partage (`og:image` → `https://VOTRE-DOMAINE/assets/img/partage.jpg`) pour un bel aperçu sur Facebook et WhatsApp
 - **Médiateur de la consommation** : obligatoire pour vendre à des particuliers. Il faut adhérer à un médiateur agréé (liste sur economie.gouv.fr, comptez quelques dizaines d'euros par an).
 
