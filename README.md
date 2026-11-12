@@ -17,15 +17,10 @@ Il est fait en HTML et CSS simples, sans outil de construction : il suffit de d�
 
 ## 1. Infos à compléter
 
-Il ne reste qu'un passage à remplir (le médiateur). Il est surligné en jaune sur le site et marqué `[À COMPLÉTER : …]` dans le code.
-Pour les retrouver :
-
-```bash
-grep -rn "À COMPLÉTER" *.html
-```
+Toutes les informations légales sont remplies. Il reste :
 
 - Une fois le domaine choisi : dans `index.html`, mettre l'adresse complète de l'image de partage (`og:image` → `https://VOTRE-DOMAINE/assets/img/partage.jpg`) pour un bel aperçu sur Facebook et WhatsApp
-- **Médiateur de la consommation** : obligatoire pour vendre à des particuliers. Il faut adhérer à un médiateur agréé (liste sur economie.gouv.fr, comptez quelques dizaines d'euros par an).
+- Médiateur de la consommation : Société de Médiation Professionnelle (Alteritae), indiqué dans `cgv.html`. À mettre à jour en cas de changement de médiateur.
 
 ## 2. Stripe (à faire par Christophe dans son compte)
 
