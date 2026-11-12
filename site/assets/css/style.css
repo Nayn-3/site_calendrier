@@ -126,7 +126,7 @@ p { margin: 0 0 1em; }
 /* le clou */
 .calendrier-objet::before {
   content: ""; position: absolute; top: 9px; left: 50%; width: 10px; height: 10px; margin-left: -5px;
-  border-radius: 50%; z-index: -1; /* derrière l'image : le crochet passe par-dessus le clou */
+  border-radius: 50%; z-index: 2; /* devant l'anneau */
   background: radial-gradient(circle at 35% 35%, #9a948c, #3d3833 70%);
   box-shadow: 0 2px 3px rgba(35,31,26,.35);
 }
