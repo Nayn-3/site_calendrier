@@ -63,11 +63,11 @@ Le code est dans `netlify/functions/` (`stripe-webhook.js`, `stock.js`) et `netl
 | `STOCK_TOTAL` | Facultatif, 50 par défaut |
 | `MAX_PAR_COMMANDE` | Facultatif, 5 par défaut (doit correspondre au maximum réglé dans le lien n°2) |
 
-**Clé restreinte Stripe** (Développeurs → Clés API → Créer une clé restreinte) : *Payment Links* en écriture, *Checkout Sessions* en lecture, *Products* et *Prices* en lecture. Rien d'autre.
+**Clé restreinte Stripe** (Développeurs → Clés API → Créer une clé restreinte) : *Payment Links* en écriture ; *Checkout Sessions*, *PaymentIntents*, *Charges*, *Products* et *Prices* en lecture. Rien d'autre.
 
 **Webhook Stripe** (Développeurs → Webhooks → Ajouter une destination) : adresse `https://calendriers-alta-rocca.netlify.app/api/stripe-webhook`, événement `checkout.session.completed`.
 
-**Remboursement** : un remboursement ne remet pas le calendrier en stock automatiquement. Si un lien avait été désactivé, il faut le réactiver à la main dans Stripe.
+**Remboursement** : une commande remboursée en totalité n'est plus comptée (le stock affiché remonte). En revanche, un lien déjà désactivé n'est jamais réactivé automatiquement : il faut le réactiver à la main dans Stripe.
 
 ## 3. Mise en ligne gratuite avec Netlify
 

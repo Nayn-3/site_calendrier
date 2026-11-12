@@ -9,8 +9,16 @@ function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [tr
     { id: 'plink_1', url: LIEN_1, active: actifs[0] },
     { id: 'plink_2', url: LIEN_2, active: actifs[1] },
   ];
-  const session = (q, paye = true) => ({ payment_status: paye ? 'paid' : 'unpaid', line_items: { data: [{ quantity: q }] } });
-  const sessions = { plink_1: ventesUn.map((q) => session(q)), plink_2: ventesPlusieurs.map((q) => session(q)) };
+  // une vente = un nombre (quantité) ou { q, rembourse: true }
+  const session = (v) => {
+    const q = typeof v === 'number' ? v : v.q;
+    return {
+      payment_status: 'paid',
+      payment_intent: { latest_charge: { refunded: typeof v === 'object' && !!v.rembourse } },
+      line_items: { data: [{ quantity: q }] },
+    };
+  };
+  const sessions = { plink_1: ventesUn.map(session), plink_2: ventesPlusieurs.map(session) };
   const appels = [];
   const iter = (arr) => ({ async *[Symbol.asyncIterator]() { yield* arr; } });
   return {
@@ -75,4 +83,11 @@ test('lien introuvable : erreur explicite', async () => {
   const s = fauxStripe({});
   s.paymentLinks.list = () => ({ async *[Symbol.asyncIterator]() {} });
   await assert.rejects(() => appliquerStock(s, env), /introuvables/);
+});
+
+test('les commandes remboursées ne comptent pas', async () => {
+  const s = fauxStripe({ ventesUn: [1, { q: 1, rembourse: true }], ventesPlusieurs: [{ q: 3, rembourse: true }, 2] });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.vendus, 3);
+  assert.equal(r.restant, 47);
 });

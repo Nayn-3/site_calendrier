@@ -29,16 +29,18 @@ export async function trouverLiens(stripe) {
 }
 
 // Nombre de calendriers payés via un lien (somme des quantités des commandes terminées).
+// Les commandes entièrement remboursées ne comptent pas (achats test, annulations).
 async function vendusParLien(stripe, lienId) {
   let total = 0;
   const sessions = stripe.checkout.sessions.list({
     payment_link: lienId,
     status: 'complete',
     limit: 100,
-    expand: ['data.line_items'],
+    expand: ['data.line_items', 'data.payment_intent.latest_charge'],
   });
   for await (const session of sessions) {
     if (session.payment_status !== 'paid') continue;
+    if (session.payment_intent?.latest_charge?.refunded) continue; // remboursée en totalité
     for (const ligne of session.line_items?.data || []) total += ligne.quantity || 0;
   }
   return total;

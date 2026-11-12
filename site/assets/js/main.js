@@ -11,7 +11,7 @@
   // ---------- Choix de la quantité -> lien Stripe correspondant ----------
   var bouton = document.getElementById('bouton-paiement');
   if (bouton) {
-    var textes = { '1': 'Précommander – 38 €', '2': 'Précommander 2 calendriers ou plus' };
+    var textes = { '1': 'Précommander pour 38 €', '2': 'Précommander 2 calendriers ou plus' };
     var majBouton = function () {
       var choisi = document.querySelector('input[name="formule"]:checked');
       var formule = choisi ? choisi.value : '1';
