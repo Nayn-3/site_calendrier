@@ -37,7 +37,9 @@ Les frais de port dépendent de la quantité (8 € pour 1, offerts dès 2). Str
    - *Collecter l'adresse de livraison* : oui ;
    - frais de port : un tarif « Livraison offerte » à **0 €** ;
    - même redirection vers `merci.html`.
-4. Copier les deux liens (`https://buy.stripe.com/…`) et les coller dans `index.html` à la place de `REMPLACER_LIEN_1_CALENDRIER` et `REMPLACER_LIEN_2_CALENDRIERS_OU_PLUS` (3 endroits, tous dans le bloc « LIENS DE PAIEMENT STRIPE »).
+4. Les deux liens sont en place dans `index.html` (bloc « LIENS DE PAIEMENT STRIPE ») :
+   - 1 calendrier : https://buy.stripe.com/cNibJ00H2eFIdU99RL14400
+   - 2 calendriers ou plus : https://buy.stripe.com/9B69AS89u2X0dU9d3X14401
 5. Faire un achat test en **mode test** avant de passer en mode réel.
 
 **Stock** : la limite de paiements de Stripe compte des commandes, pas des calendriers. Il faut donc surveiller les ventes dans le tableau de bord. Quand il n'en reste plus, désactiver les deux liens.
