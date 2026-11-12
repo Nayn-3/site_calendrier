@@ -221,7 +221,7 @@ p { margin: 0 0 1em; }
 .recap tr:last-child td { border-bottom: 0; font-weight: 600; font-size: 1.1rem; padding-top: 14px; }
 .securite { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font-size: .85rem; color: var(--encre-2); text-align: center; }
 .securite svg { width: 16px; height: 16px; flex: none; }
-.stock { font-size: .9rem; color: var(--ocre-fonce); font-weight: 600; margin: 0 0 6px; }
+.stock { font-size: .9rem; color: var(--ocre-fonce); font-weight: 600; margin: 0 0 2px; }
 .commande-points { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
 .commande-points li { display: flex; gap: 12px; align-items: flex-start; }
 .commande-points svg { width: 20px; height: 20px; flex: none; margin-top: 3px; color: #d9ab55; }
@@ -279,3 +279,4 @@ p { margin: 0 0 1em; }
   .securite { text-align: left; }
 }
 @media (max-width: 860px) { .photographe-images { display: none; } }
+.mention-tva { font-size: .8rem; color: var(--encre-2); margin: 0 0 14px; }
