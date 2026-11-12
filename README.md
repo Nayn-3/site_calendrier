@@ -17,7 +17,7 @@ Il est fait en HTML et CSS simples, sans outil de construction : il suffit de d�
 
 ## 1. Infos à compléter
 
-Il ne reste qu'un passage à remplir (le médiateur). Il est surligné en jaune sur le site et marqués `[À COMPLÉTER : …]` dans le code.
+Il ne reste qu'un passage à remplir (le médiateur). Il est surligné en jaune sur le site et marqué `[À COMPLÉTER : …]` dans le code.
 Pour les retrouver :
 
 ```bash
