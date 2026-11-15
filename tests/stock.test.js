@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { appliquerStock, LIEN_1, LIEN_2 } from '../netlify/lib/stock.js';
 
-function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [true, true] }) {
+function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [true, true], direct }) {
   const liens = [
     { id: 'plink_autre', url: 'https://buy.stripe.com/autre', active: true },
     { id: 'plink_1', url: LIEN_1, active: actifs[0] },
@@ -25,8 +25,11 @@ function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [tr
     appels,
     paymentLinks: {
       list: () => iter(liens),
-      listLineItems: async () => ({ data: [{ id: 'li_1', adjustable_quantity: { enabled: true, minimum: 2, maximum: max } }] }),
+      listLineItems: async () => ({ data: [{ id: 'li_1', price: { product: 'prod_1' }, adjustable_quantity: { enabled: true, minimum: 2, maximum: max } }] }),
       update: async (id, params) => { appels.push({ id, params }); return {}; },
+    },
+    products: {
+      retrieve: async () => ({ metadata: direct === undefined ? {} : { ventes_directes: String(direct) } }),
     },
     checkout: {
       sessions: {
@@ -90,4 +93,35 @@ test('les commandes remboursées ne comptent pas', async () => {
   const r = await appliquerStock(s, env);
   assert.equal(r.vendus, 3);
   assert.equal(r.restant, 47);
+});
+
+test('les ventes directes notées dans Stripe sont décomptées', async () => {
+  const s = fauxStripe({ ventesUn: [1, 1], ventesPlusieurs: [2], direct: 3 });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.enLigne, 4);
+  assert.equal(r.direct, 3);
+  assert.equal(r.restant, 43);
+});
+
+test('ventes directes : valeur absente ou invalide = 0', async () => {
+  for (const direct of [undefined, 'abc', '-2']) {
+    const r = await appliquerStock(fauxStripe({ ventesUn: [1], direct }), env);
+    assert.equal(r.direct, 0);
+    assert.equal(r.restant, 49);
+  }
+});
+
+test('les ventes directes peuvent épuiser le stock et couper les liens', async () => {
+  const s = fauxStripe({ ventesUn: Array(45).fill(1), direct: 5 });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.restant, 0);
+  assert.equal(r.liens.un.active, false);
+  assert.equal(r.liens.plusieurs.active, false);
+});
+
+test('erreur de lecture du produit : on continue sans les ventes directes', async () => {
+  const s = fauxStripe({ ventesUn: [1] });
+  s.products.retrieve = async () => { throw new Error('permission'); };
+  const r = await appliquerStock(s, env);
+  assert.equal(r.restant, 49);
 });

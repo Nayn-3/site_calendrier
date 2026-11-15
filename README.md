@@ -67,6 +67,8 @@ Le code est dans `netlify/functions/` (`stripe-webhook.js`, `stock.js`) et `netl
 
 **Webhook Stripe** (Développeurs → Webhooks → Ajouter une destination) : adresse `https://calendriers-alta-rocca.netlify.app/api/stripe-webhook`, événement `checkout.session.completed`.
 
+**Ventes en direct** (main propre, marché…) : dans Stripe, *Catalogue de produits* → le calendrier → *Métadonnées* → *Modifier* → clé `ventes_directes`, valeur = **nombre total** de calendriers vendus en direct depuis le début (1, puis 2, puis 3…). Le stock affiché est mis à jour en une minute environ, et les liens de paiement sont ajustés à la visite suivante. Aucune remise en ligne du site n'est nécessaire.
+
 **Remboursement** : une commande remboursée en totalité n'est plus comptée (le stock affiché remonte). En revanche, un lien déjà désactivé n'est jamais réactivé automatiquement : il faut le réactiver à la main dans Stripe.
 
 ## 3. Mise en ligne gratuite avec Netlify

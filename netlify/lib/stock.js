@@ -46,13 +46,33 @@ async function vendusParLien(stripe, lienId) {
   return total;
 }
 
+// Ventes faites en direct (main propre, marché…), notées à la main dans Stripe :
+// Catalogue de produits → le calendrier → Métadonnées → clé « ventes_directes » = nombre total vendu en direct.
+// Modifiable à tout moment depuis le tableau de bord, sans remettre le site en ligne.
+export async function ventesDirectes(stripe, liens) {
+  try {
+    const lignes = await stripe.paymentLinks.listLineItems(liens.un.id, { limit: 1 });
+    const prix = lignes.data[0]?.price;
+    const produitId = typeof prix?.product === 'string' ? prix.product : prix?.product?.id;
+    if (!produitId) return 0;
+    const produit = await stripe.products.retrieve(produitId);
+    const n = parseInt(produit.metadata?.ventes_directes || '0', 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  } catch (err) {
+    console.warn('Lecture des ventes directes impossible :', err.message);
+    return 0;
+  }
+}
+
 export async function calculerStock(stripe, env = process.env) {
   const { stockTotal } = reglages(env);
   const liens = await trouverLiens(stripe);
-  const vendus =
+  const enLigne =
     (await vendusParLien(stripe, liens.un.id)) +
     (await vendusParLien(stripe, liens.plusieurs.id));
-  return { liens, vendus, restant: Math.max(0, stockTotal - vendus), total: stockTotal };
+  const direct = await ventesDirectes(stripe, liens);
+  const vendus = enLigne + direct;
+  return { liens, enLigne, direct, vendus, restant: Math.max(0, stockTotal - vendus), total: stockTotal };
 }
 
 // Adapte les liens au stock restant :
@@ -68,6 +88,7 @@ export async function appliquerStock(stripe, env = process.env) {
   if (liens.plusieurs.active) {
     if (restant < 2) {
       await stripe.paymentLinks.update(liens.plusieurs.id, { active: false });
+      liens.plusieurs.active = false;
       actions.push('lien « 2 ou plus » désactivé');
     } else {
       const lignes = await stripe.paymentLinks.listLineItems(liens.plusieurs.id, { limit: 1 });
@@ -89,6 +110,7 @@ export async function appliquerStock(stripe, env = process.env) {
 
   if (liens.un.active && restant < 1) {
     await stripe.paymentLinks.update(liens.un.id, { active: false });
+    liens.un.active = false;
     actions.push('lien « 1 calendrier » désactivé');
   }
 
