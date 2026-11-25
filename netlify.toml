@@ -4,6 +4,23 @@
 
 # Cache long pour les images et polices (elles ne changent pas)
 [[headers]]
-  for = "/assets/*"
+  for = "/assets/img/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Style et script : toujours revérifiés, pour qu'une mise à jour s'affiche tout de suite.
+# (Penser aussi à augmenter le « ?v= » dans les pages HTML quand on les modifie.)
+[[headers]]
+  for = "/assets/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
