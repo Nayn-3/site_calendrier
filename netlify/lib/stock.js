@@ -17,7 +17,8 @@ export const ANCIENS_LIENS = [
 
 export function reglages(env = process.env) {
   return {
-    stockTotal: parseInt(env.STOCK_TOTAL || '50', 10),
+    // 50 imprimés − 1 vendu en direct (main propre). Baisser ce chiffre pour toute autre vente hors site.
+    stockTotal: parseInt(env.STOCK_TOTAL || '49', 10),
     maxParCommande: parseInt(env.MAX_PAR_COMMANDE || '10', 10),
   };
 }
@@ -54,33 +55,6 @@ async function vendusParLien(stripe, lienId) {
   return total;
 }
 
-// Ventes faites en direct (main propre, marché…), notées à la main dans Stripe :
-// Catalogue de produits → le calendrier → Métadonnées → clé « ventes_directes » = nombre total vendu en direct.
-// Modifiable à tout moment depuis le tableau de bord, sans remettre le site en ligne.
-// Si les deux liens utilisent des produits différents, on retient la plus grande valeur
-// (la métadonnée n'est à renseigner que sur un seul produit, on ne l'additionne pas).
-export async function ventesDirectes(stripe, liens) {
-  try {
-    const produits = new Set();
-    for (const lien of [liens.un, liens.plusieurs]) {
-      const lignes = await stripe.paymentLinks.listLineItems(lien.id, { limit: 1 });
-      const prix = lignes.data[0]?.price;
-      const id = typeof prix?.product === 'string' ? prix.product : prix?.product?.id;
-      if (id) produits.add(id);
-    }
-    let max = 0;
-    for (const id of produits) {
-      const produit = await stripe.products.retrieve(id);
-      const n = parseInt(produit.metadata?.ventes_directes || '0', 10);
-      if (Number.isFinite(n) && n > max) max = n;
-    }
-    return max;
-  } catch (err) {
-    console.warn('Lecture des ventes directes impossible :', err.message);
-    return 0;
-  }
-}
-
 export async function calculerStock(stripe, env = process.env) {
   const { stockTotal } = reglages(env);
   const liens = await trouverLiens(stripe);
@@ -88,9 +62,8 @@ export async function calculerStock(stripe, env = process.env) {
   for (const lien of [liens.un, liens.plusieurs, ...liens.anciens]) {
     enLigne += await vendusParLien(stripe, lien.id);
   }
-  const direct = await ventesDirectes(stripe, liens);
-  const vendus = enLigne + direct;
-  return { liens, enLigne, direct, vendus, restant: Math.max(0, stockTotal - vendus), total: stockTotal };
+  const vendus = enLigne;
+  return { liens, enLigne, vendus, restant: Math.max(0, stockTotal - vendus), total: stockTotal };
 }
 
 // Adapte les liens au stock restant :
