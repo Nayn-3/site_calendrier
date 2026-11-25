@@ -24,13 +24,13 @@ Toutes les informations légales sont remplies. Il reste :
 
 ## 2. Stripe (à faire par Christophe dans son compte)
 
-Les frais de port dépendent de la quantité (8 € pour 1, offerts dès 2). Stripe ne sait pas le faire avec un seul lien, donc on crée **deux liens de paiement** pour le même produit.
+Les frais de port dépendent de la quantité (3,99 € pour 1, offerts dès 2). Stripe ne sait pas le faire avec un seul lien, donc on crée **deux liens de paiement** pour le même produit.
 
-1. **Catalogue de produits → Ajouter un produit** : « Calendrier Alta-Rocca 2027 », 30 €, paiement unique, avec la photo de couverture.
+1. **Catalogue de produits → Ajouter un produit** : « Calendrier Alta-Rocca 2027 », 29 €, paiement unique, avec la photo de couverture.
 2. **Lien n°1 – 1 calendrier** (Liens de paiement → Nouveau) :
    - quantité : 1, **non ajustable** ;
    - *Collecter l'adresse de livraison* : oui (pays : France) ;
-   - *Frais de port* : créer un tarif « Livraison » à **8 €** ;
+   - *Frais de port* : créer un tarif « Livraison » à **3,99 €** ;
    - onglet *Après le paiement* → *Rediriger vers votre site* : `https://VOTRE-DOMAINE/merci.html`.
 3. **Lien n°2 – 2 calendriers ou plus** :
    - *Permettre aux clients d'ajuster la quantité* : oui, **minimum 2**, maximum 10 par exemple ;
@@ -38,15 +38,17 @@ Les frais de port dépendent de la quantité (8 € pour 1, offerts dès 2). Str
    - frais de port : un tarif « Livraison offerte » à **0 €** ;
    - même redirection vers `merci.html`.
 4. Les deux liens sont en place dans `site/index.html` et `netlify/lib/stock.js` (bloc « LIENS DE PAIEMENT STRIPE ») :
-   - 1 calendrier : https://buy.stripe.com/cNibJ00H2eFIdU99RL14400
-   - 2 calendriers ou plus : https://buy.stripe.com/9B69AS89u2X0dU9d3X14401
+   - 1 calendrier (29 € + 3,99 € de port) : https://buy.stripe.com/4gM00iexS2X05nD3tn14402
+   - 2 calendriers ou plus (29 € l'unité, port offert) : https://buy.stripe.com/aFacN4blG7dgeYd9RL14403
+   - Anciens liens de la précommande (30 €) : listés dans `ANCIENS_LIENS` (`netlify/lib/stock.js`). Leurs ventes restent comptées dans le stock et ils sont désactivés automatiquement.
+   - Pour changer de liens à l'avenir : un lien Stripe ne peut pas changer de prix, il faut en créer de nouveaux, mettre leurs adresses dans `site/index.html` et dans `LIEN_1` / `LIEN_2`, et déplacer les anciennes dans `ANCIENS_LIENS`.
 5. Faire un achat test en **mode test** avant de passer en mode réel.
 
 ## Suivi automatique du stock
 
 Le site recompte les calendriers vendus à chaque paiement et adapte les liens Stripe tout seul :
 
-- il reste moins de 5 calendriers : la quantité maximum du lien « 2 ou plus » descend au stock restant ;
+- il reste moins de 10 calendriers : la quantité maximum du lien « 2 ou plus » descend au stock restant ;
 - il en reste 1 : le lien « 2 ou plus » est désactivé ;
 - il n'en reste plus : les deux liens sont désactivés et la page affiche « Épuisé ».
 
@@ -61,7 +63,7 @@ Le code est dans `netlify/functions/` (`stripe-webhook.js`, `stock.js`) et `netl
 | `STRIPE_SECRET_KEY` | Clé restreinte Stripe (`rk_live_…`) |
 | `STRIPE_WEBHOOK_SECRET` | Secret du webhook Stripe (`whsec_…`) |
 | `STOCK_TOTAL` | Facultatif, 50 par défaut |
-| `MAX_PAR_COMMANDE` | Facultatif, 5 par défaut (doit correspondre au maximum réglé dans le lien n°2) |
+| `MAX_PAR_COMMANDE` | Facultatif, 10 par défaut (doit correspondre au maximum réglé dans le lien n°2) |
 
 **Clé restreinte Stripe** (Développeurs → Clés API → Créer une clé restreinte) : *Payment Links* en écriture ; *Checkout Sessions*, *PaymentIntents*, *Charges*, *Products* et *Prices* en lecture. Rien d'autre.
 

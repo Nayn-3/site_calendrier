@@ -41,15 +41,15 @@
     <section class="hero" id="haut">
       <div class="conteneur">
         <div>
-          <span class="pastille"><span>Précommande · expédition dès le 1<sup>er</sup> décembre</span></span>
+          <span class="pastille"><span>Disponible · tirage limité à 50 exemplaires</span></span>
           <h1>Calendrier <em>Alta-Rocca</em> 2027</h1>
           <p class="accroche">Mouflons, chevaux sauvages et sommets dans la brume&nbsp;: douze mois de nature corse photographiés par Christophe Melchers, accompagnateur en montagne.</p>
           <div class="prix-ligne">
-            <span class="prix">30&nbsp;€</span>
-            <span class="prix-note">Livraison 8&nbsp;€ · <strong>offerte dès 2 calendriers</strong></span>
+            <span class="prix">29&nbsp;€</span>
+            <span class="prix-note">+ frais de livraison · <strong>offerts dès 2 calendriers</strong></span>
           </div>
           <div class="actions">
-            <a class="bouton bouton--plein" href="#commander">Précommander le calendrier</a>
+            <a class="bouton bouton--plein" href="#commander">Commander le calendrier</a>
             <a class="bouton bouton--contour" href="#photos">Voir les 12 mois</a>
           </div>
         </div>
@@ -155,7 +155,7 @@
           <p class="intro">Le calendrier idéal à offrir pour Noël, ou à garder pour soi. Seulement 50 exemplaires sont imprimés.</p>
           <ul class="commande-points">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Livraison offerte à partir de 2 calendriers</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Précommande : expédié par La Poste à partir du 1<sup>er</sup> décembre</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Expédié depuis la Corse par La Poste sous 3 jours ouvrés</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Paiement par carte sécurisé par Stripe</span></li>
           </ul>
         </div>
@@ -173,31 +173,32 @@
             <legend>Combien de calendriers&nbsp;?</legend>
             <label class="choix">
               <input type="radio" name="formule" value="1" checked>
-              <span><b>1 calendrier</b><small>30&nbsp;€ + 8&nbsp;€ de livraison</small></span>
-              <strong>38&nbsp;€</strong>
+              <span><b>1 calendrier</b><small>+ frais de livraison</small></span>
+              <strong>29&nbsp;€</strong>
             </label>
             <label class="choix">
               <input type="radio" name="formule" value="2">
-              <span><b>2 calendriers ou plus</b><small>30&nbsp;€ l'unité · livraison offerte</small></span>
-              <strong>dès 60&nbsp;€</strong>
+              <span><b>2 calendriers ou plus</b><small>Livraison offerte</small></span>
+              <strong>29&nbsp;€<small class="unite"> /&nbsp;unité</small></strong>
             </label>
           </fieldset>
 
-          <p class="stock">Précommande · expédition dès le 1<sup>er</sup> décembre · tirage limité à 50 exemplaires</p>
-          <p class="mention-tva">TVA non applicable, article 293 B du CGI.</p>
+          <p class="stock">Expédition sous 3 jours ouvrés · tirage limité à 50 exemplaires</p>
+          <p class="zone-livraison">Livraison en France métropolitaine uniquement (Corse comprise).</p>
+          <p class="mention-tva">TVA non applicable, article 293 B du CGI. Total avec livraison affiché au moment du paiement.</p>
 
           <!--
             LIENS DE PAIEMENT STRIPE
-            Remplacer les deux adresses ci-dessous par les liens créés dans Stripe
+            À garder identiques à LIENS_ACTUELS dans netlify/lib/stock.js
             (voir README.md, partie « Stripe »).
-              - data-lien-1 : 1 calendrier, quantité fixe, livraison 8 €
+              - data-lien-1 : 1 calendrier à 29 €, quantité fixe, livraison 3,99 €
               - data-lien-2 : 2 calendriers ou plus, quantité ajustable (min. 2), livraison offerte
           -->
           <a class="bouton bouton--plein bouton--large" id="bouton-paiement"
-             href="https://buy.stripe.com/cNibJ00H2eFIdU99RL14400"
-             data-lien-1="https://buy.stripe.com/cNibJ00H2eFIdU99RL14400"
-             data-lien-2="https://buy.stripe.com/9B69AS89u2X0dU9d3X14401">
-            Précommander pour 38&nbsp;€
+             href="https://buy.stripe.com/4gM00iexS2X05nD3tn14402"
+             data-lien-1="https://buy.stripe.com/4gM00iexS2X05nD3tn14402"
+             data-lien-2="https://buy.stripe.com/aFacN4blG7dgeYd9RL14403">
+            Commander
           </a>
           <p class="securite">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
@@ -215,11 +216,11 @@
         <div class="faq">
           <details>
             <summary>Combien coûte la livraison&nbsp;?</summary>
-            <p>8&nbsp;€ pour un calendrier. Dès 2 calendriers commandés ensemble, la livraison est offerte. Livraison en France métropolitaine uniquement (Corse comprise).</p>
+            <p>3,99&nbsp;€ pour un calendrier. Dès 2 calendriers commandés ensemble, la livraison est offerte. Livraison en France métropolitaine uniquement (Corse comprise).</p>
           </details>
           <details>
             <summary>Quand vais-je recevoir mon calendrier&nbsp;?</summary>
-            <p>Le calendrier est en cours d'impression. Les précommandes sont expédiées par La Poste à partir du <strong>1<sup>er</sup> décembre 2026</strong>. Les commandes passées après cette date partent sous 3 jours ouvrés. Comptez ensuite quelques jours de transport selon votre adresse.</p>
+            <p>Les calendriers sont expédiés depuis la Corse par La Poste <strong>sous 3 jours ouvrés</strong> après la commande. Comptez ensuite quelques jours de transport selon votre adresse.</p>
           </details>
           <details>
             <summary>Comment se passe le paiement&nbsp;?</summary>

@@ -279,3 +279,7 @@ sup { line-height: 0; font-size: .7em; }
 /* ---------- Stock épuisé / option indisponible ---------- */
 .bouton--inactif, .bouton--inactif:hover { background: var(--ligne); color: var(--encre-2); cursor: not-allowed; transform: none; }
 .choix--inactif { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Zone de livraison et prix unitaire ---------- */
+.zone-livraison { font-size: .88rem; font-weight: 600; color: var(--encre); margin: 0 0 2px; }
+.choix strong .unite { font-family: var(--sans); font-size: .8rem; font-weight: 500; color: var(--encre-2); }

@@ -1,13 +1,15 @@
 // Tests de la logique de stock avec un faux client Stripe (aucun appel réseau).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appliquerStock, LIEN_1, LIEN_2 } from '../netlify/lib/stock.js';
+import { appliquerStock, LIEN_1, LIEN_2, ANCIENS_LIENS } from '../netlify/lib/stock.js';
 
-function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [true, true], direct }) {
+function fauxStripe({ ventesUn = [], ventesPlusieurs = [], ventesAnciens = [], anciensActifs = false, max = 5, actifs = [true, true], direct }) {
   const liens = [
     { id: 'plink_autre', url: 'https://buy.stripe.com/autre', active: true },
     { id: 'plink_1', url: LIEN_1, active: actifs[0] },
     { id: 'plink_2', url: LIEN_2, active: actifs[1] },
+    { id: 'plink_ancien_1', url: ANCIENS_LIENS[0], active: anciensActifs },
+    { id: 'plink_ancien_2', url: ANCIENS_LIENS[1], active: anciensActifs },
   ];
   // une vente = un nombre (quantité) ou { q, rembourse: true }
   const session = (v) => {
@@ -18,7 +20,7 @@ function fauxStripe({ ventesUn = [], ventesPlusieurs = [], max = 5, actifs = [tr
       line_items: { data: [{ quantity: q }] },
     };
   };
-  const sessions = { plink_1: ventesUn.map(session), plink_2: ventesPlusieurs.map(session) };
+  const sessions = { plink_1: ventesUn.map(session), plink_2: ventesPlusieurs.map(session), plink_ancien_1: ventesAnciens.map(session) };
   const appels = [];
   const iter = (arr) => ({ async *[Symbol.asyncIterator]() { yield* arr; } });
   return {
@@ -124,4 +126,25 @@ test('erreur de lecture du produit : on continue sans les ventes directes', asyn
   s.products.retrieve = async () => { throw new Error('permission'); };
   const r = await appliquerStock(s, env);
   assert.equal(r.restant, 49);
+});
+
+test('les ventes des anciens liens (précommande) restent comptées', async () => {
+  const s = fauxStripe({ ventesUn: [1], ventesPlusieurs: [2], ventesAnciens: [1, 1, 3] });
+  const r = await appliquerStock(s, env);
+  assert.equal(r.enLigne, 8);
+  assert.equal(r.restant, 42);
+  assert.deepEqual(s.appels, []); // anciens liens déjà inactifs : rien à faire
+});
+
+test('les anciens liens encore actifs sont désactivés', async () => {
+  const s = fauxStripe({ anciensActifs: true });
+  const r = await appliquerStock(s, env);
+  assert.deepEqual(s.appels.map((a) => [a.id, a.params.active]), [['plink_ancien_1', false], ['plink_ancien_2', false]]);
+  assert.ok(r.actions.includes('ancien lien désactivé'));
+});
+
+test('quantité max par défaut : 10', async () => {
+  const s = fauxStripe({ max: 10 });
+  await appliquerStock(s, { STOCK_TOTAL: '50' });
+  assert.deepEqual(s.appels, []);
 });

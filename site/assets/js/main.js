@@ -11,7 +11,7 @@
   // ---------- Choix de la quantité -> lien Stripe correspondant ----------
   var bouton = document.getElementById('bouton-paiement');
   if (bouton) {
-    var textes = { '1': 'Précommander pour 38 €', '2': 'Précommander 2 calendriers ou plus' };
+    var textes = { '1': 'Commander', '2': 'Commander 2 calendriers ou plus' };
     var majBouton = function () {
       var choisi = document.querySelector('input[name="formule"]:checked');
       var formule = choisi ? choisi.value : '1';
@@ -28,7 +28,7 @@
     var ligneStock = document.querySelector('.stock');
     var radio2 = document.querySelector('input[name="formule"][value="2"]');
     var radio1 = document.querySelector('input[name="formule"][value="1"]');
-    var debut = 'Précommande · expédition dès le 1<sup>er</sup> décembre · ';
+    var debut = 'Expédition sous 3 jours ouvrés · ';
 
     fetch('/api/stock')
       .then(function (r) { return r.ok ? r.json() : null; })
