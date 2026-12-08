@@ -17,7 +17,7 @@ export const ANCIENS_LIENS = [
 
 export function reglages(env = process.env) {
   return {
-    // 50 imprimés − 1 vendu en direct (main propre). Baisser ce chiffre pour toute autre vente hors site.
+    // Stock de départ : 50 imprimés moins les ventes hors site (main propre). Baisser ce chiffre à chaque vente hors site.
     stockTotal: parseInt(env.STOCK_TOTAL || '40', 10),
     maxParCommande: parseInt(env.MAX_PAR_COMMANDE || '10', 10),
   };

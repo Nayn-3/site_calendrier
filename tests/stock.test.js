@@ -109,9 +109,9 @@ test('les anciens liens encore actifs sont désactivés', async () => {
   assert.ok(r.actions.includes('ancien lien désactivé'));
 });
 
-test('réglages par défaut : stock 49, quantité max 10', async () => {
+test('réglages par défaut : stock 40, quantité max 10', async () => {
   const s = fauxStripe({ max: 10 });
   const r = await appliquerStock(s, {});
-  assert.equal(r.total, 49);
+  assert.equal(r.total, 40);
   assert.deepEqual(s.appels, []);
 });

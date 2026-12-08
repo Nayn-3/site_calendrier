@@ -62,14 +62,14 @@ Le code est dans `netlify/functions/` (`stripe-webhook.js`, `stock.js`) et `netl
 |---|---|
 | `STRIPE_SECRET_KEY` | Clé restreinte Stripe (`rk_live_…`) |
 | `STRIPE_WEBHOOK_SECRET` | Secret du webhook Stripe (`whsec_…`) |
-| `STOCK_TOTAL` | Facultatif, 49 par défaut (50 imprimés − ventes en direct) |
+| `STOCK_TOTAL` | Facultatif, 40 par défaut (50 imprimés − ventes en direct) |
 | `MAX_PAR_COMMANDE` | Facultatif, 10 par défaut (doit correspondre au maximum réglé dans le lien n°2) |
 
 **Clé restreinte Stripe** (Développeurs → Clés API → Créer une clé restreinte) : *Payment Links* en écriture ; *Checkout Sessions*, *PaymentIntents*, *Charges*, *Products* et *Prices* en lecture. Rien d'autre.
 
 **Webhook Stripe** (Développeurs → Webhooks → Ajouter une destination) : adresse `https://calendriers-alta-rocca.netlify.app/api/stripe-webhook`, événement `checkout.session.completed`.
 
-**Ventes en direct** (main propre, marché…) : elles ne passent pas par Stripe. Le stock de départ est réglé à **49** dans `netlify/lib/stock.js` (50 imprimés − 1 vendu en direct). Pour une autre vente hors site, baisser ce chiffre (une mise en ligne), ou définir la variable Netlify `STOCK_TOTAL`.
+**Ventes en direct** (main propre, marché…) : elles ne passent pas par Stripe. Le stock de départ est réglé à **40** dans `netlify/lib/stock.js` (50 imprimés − ventes en direct). Pour une autre vente hors site, baisser ce chiffre (une mise en ligne), ou définir la variable Netlify `STOCK_TOTAL`.
 
 **Remboursement** : une commande remboursée en totalité n'est plus comptée (le stock affiché remonte). En revanche, un lien déjà désactivé n'est jamais réactivé automatiquement : il faut le réactiver à la main dans Stripe.
 
