@@ -87,3 +87,9 @@ Le code est dans `netlify/functions/` (`stripe-webhook.js`, `stock.js`) et `netl
 python3 -m http.server 8000 --directory site
 ```
 puis ouvrir http://localhost:8000.
+
+## Droits
+
+Photographies © Christophe Melchers – A Muvrella Randonnées, tous droits réservés. Toute reproduction ou réutilisation des photos, même partielle, est interdite sans son autorisation écrite.
+
+Les polices (Cormorant Garamond, Inter) sont sous licence SIL Open Font License (voir `site/assets/fonts/LICENSE-OFL.txt`).
